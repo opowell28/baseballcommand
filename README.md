@@ -13,7 +13,7 @@
   - `base search "top 10 shortstops in ops since 2023"`
   - `base search "relievers with 40 saves in a season since 2015"`
 
-  Over several seasons, stats are combined by default. Say "each"/"every season" to require every season, or "in a season"/"at least once" for any one season. The first line of output shows how the question was read.
+  Over several seasons, conditions must be met in every season by default. Say "combined"/"in total" to add the seasons together, or "in a season"/"at least once" for any one season. Leaderboards with no conditions ("most home runs since 2020") combine the seasons. The first line of output shows how the question was read.
 
 ## Development
 Run the following command in the terminal to install Poetry:

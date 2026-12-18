@@ -86,7 +86,11 @@ def test_parse_seasons(text, seasons):
 
 
 @pytest.mark.parametrize('text, mode', [
-    ('20 home runs in the past 5 seasons', 'total'),
+    ('20 home runs in the past 5 seasons', 'each'),
+    ('20 home runs combined in the past 5 seasons', 'total'),
+    ('at least 100 home runs in total since 2020', 'total'),
+    ('200 total bases since 2024', 'each'),
+    ('most home runs in the past 5 seasons', 'total'),
     ('20 home runs in each of the past 5 seasons', 'each'),
     ('20 home runs every season since 2020', 'each'),
     ('20 home runs in all of the last 3 seasons', 'each'),
@@ -202,7 +206,8 @@ def test_find_matches_modes(fake_api):
     data[('hitting', 2026)] = [hitter(1, 'Steady', 2026, homeRuns=21), hitter(2, 'Streaky', 2026, homeRuns=10),
                                hitter(3, 'Low', 2026, homeRuns=6)]
 
-    assert names(search.find_matches(parse('20 home runs in the past 2 seasons'))) == ['Streaky', 'Steady']
+    assert names(search.find_matches(parse('20 home runs in the past 2 seasons'))) == ['Steady']
+    assert names(search.find_matches(parse('20 home runs combined in the past 2 seasons'))) == ['Streaky', 'Steady']
     assert names(search.find_matches(parse('20 home runs in each of the past 2 seasons'))) == ['Steady']
     assert names(search.find_matches(parse('40 home runs in a season since 2025'))) == ['Streaky']
 

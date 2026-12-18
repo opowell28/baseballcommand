@@ -245,7 +245,10 @@ def parse_mode(text):
     any_season = re.search(r'\b(?:any|at least once|(?:in\s+)?(?:a|1)\s+(?:single\s+)?season)\b', text)
     if any_season:
         return 'any', _blank(text, any_season)
-    return 'total', text
+    total = re.search(r'\b(?:combined|in total|total(?!\s+bases)|altogether|cumulative)\b', text)
+    if total:
+        return 'total', _blank(text, total)
+    return None, text
 
 
 def parse_seasons(text, current):
@@ -423,12 +426,15 @@ def parse_query(text, current_season, teams=()):
     text = normalize_query(text)
     mode, text = parse_mode(text)
     seasons, text = parse_seasons(text, current_season)
-    query = Query(group=parse_group(text), seasons=seasons, mode=mode)
+    query = Query(group=parse_group(text), seasons=seasons)
     text = parse_filters(query, text, teams)
 
     stat_matches = list(STAT_RE.finditer(text))
     text = parse_sort(query, text, stat_matches)
     parse_conditions(query, text, stat_matches)
+
+    # "20 home runs in the past 5 seasons" means 20 in every season; a plain leaderboard combines the seasons
+    query.mode = mode or ('each' if query.conditions else 'total')
 
     if re.search(r'\ball\b', text):
         query.limit = None
